@@ -30,10 +30,21 @@ export const ResetPassword: React.FC = () => {
       return
     }
 
-    // Validate token with backend before showing form
+    // Strip token from URL immediately after reading it
+    if (window.location.search.includes('token=')) {
+      window.history.replaceState({}, '', window.location.pathname)
+    }
+
+    // Validate token with backend before showing form (POST to prevent token leaking in logs)
     const validateToken = async () => {
       try {
-        const response = await fetch(`/api/v1/auth/reset-password/validate?token=${encodeURIComponent(token)}`)
+        const response = await fetch('/api/v1/auth/reset-password/validate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ token }),
+        })
         if (response.ok) {
           setTokenValid(true)
         } else {

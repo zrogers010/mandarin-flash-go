@@ -33,6 +33,11 @@ const routes = {
     description: 'Browse and search all HSK vocabulary levels 1-5. Filter by level, search by Chinese, pinyin, or English. Practice with flashcards and track your progress.',
     noindex: false
   },
+  '/pinyin': {
+    title: 'Pinyin Chart',
+    description: 'Interactive Mandarin pinyin chart with audio for all 400+ syllables. Master pronunciation and tones with our comprehensive guide.',
+    noindex: false
+  },
   '/lessons': {
     title: 'Chinese Lessons',
     description: 'Browse all available lessons across grammar and topic categories. Learn essential Chinese grammar patterns and vocabulary organized by real-life topics.',
@@ -95,27 +100,29 @@ function generateHTML(route, metadata, baseHTML) {
     ? metadata.title 
     : `${metadata.title} | ${SITE_NAME}`;
   
+  // No trailing slash in canonical URLs (match nginx behavior)
   const canonical = route === '/404' ? SITE_URL : `${SITE_URL}${route}`;
   
   // Replace the base template meta tags with route-specific ones
+  // Mark all prerendered tags with data-rh="true" so react-helmet-async replaces them
   let html = baseHTML;
   
   // Replace title
   html = html.replace(
     /<title>.*?<\/title>/,
-    `<title>${fullTitle}</title>`
+    `<title data-rh="true">${fullTitle}</title>`
   );
   
   // Replace or add description
   html = html.replace(
     /<meta name="description" content=".*?"( \/)?>/, 
-    `<meta name="description" content="${metadata.description}" />`
+    `<meta name="description" content="${metadata.description}" data-rh="true" />`
   );
   
   // Replace canonical
   html = html.replace(
     /<link rel="canonical" href=".*?"( \/)?>/, 
-    `<link rel="canonical" href="${canonical}" />`
+    `<link rel="canonical" href="${canonical}" data-rh="true" />`
   );
   
   // Add or update robots meta
@@ -123,13 +130,13 @@ function generateHTML(route, metadata, baseHTML) {
     if (html.includes('<meta name="robots"')) {
       html = html.replace(
         /<meta name="robots" content=".*?"( \/)?>/,
-        '<meta name="robots" content="noindex, nofollow" />'
+        '<meta name="robots" content="noindex, nofollow" data-rh="true" />'
       );
     } else {
       // Insert after charset or at start of head
       html = html.replace(
         /(<head[^>]*>)/,
-        `$1\n    <meta name="robots" content="noindex, nofollow" />`
+        `$1\n    <meta name="robots" content="noindex, nofollow" data-rh="true" />`
       );
     }
   }
@@ -137,25 +144,25 @@ function generateHTML(route, metadata, baseHTML) {
   // Update OG tags
   html = html.replace(
     /<meta property="og:title" content=".*?"( \/)?>/, 
-    `<meta property="og:title" content="${fullTitle}" />`
+    `<meta property="og:title" content="${fullTitle}" data-rh="true" />`
   );
   html = html.replace(
     /<meta property="og:description" content=".*?"( \/)?>/, 
-    `<meta property="og:description" content="${metadata.description}" />`
+    `<meta property="og:description" content="${metadata.description}" data-rh="true" />`
   );
   html = html.replace(
     /<meta property="og:url" content=".*?"( \/)?>/, 
-    `<meta property="og:url" content="${canonical}" />`
+    `<meta property="og:url" content="${canonical}" data-rh="true" />`
   );
   
   // Update Twitter tags
   html = html.replace(
     /<meta name="twitter:title" content=".*?"( \/)?>/, 
-    `<meta name="twitter:title" content="${fullTitle}" />`
+    `<meta name="twitter:title" content="${fullTitle}" data-rh="true" />`
   );
   html = html.replace(
     /<meta name="twitter:description" content=".*?"( \/)?>/, 
-    `<meta name="twitter:description" content="${metadata.description}" />`
+    `<meta name="twitter:description" content="${metadata.description}" data-rh="true" />`
   );
   
   return html;
@@ -197,6 +204,40 @@ function main() {
   }
   
   console.log(`\nGenerated ${Object.keys(routes).length} pre-rendered pages.`);
+  
+  // Validate that every sitemap URL has a prerendered file
+  console.log('\nValidating sitemap coverage...');
+  const sitemapPath = path.join(distDir, 'sitemap.xml');
+  
+  if (!fs.existsSync(sitemapPath)) {
+    console.error('Error: sitemap.xml not found');
+    process.exit(1);
+  }
+  
+  const sitemapContent = fs.readFileSync(sitemapPath, 'utf-8');
+  const sitemapUrls = [...sitemapContent.matchAll(/<loc>https:\/\/mandarinflash\.com([^<]*)<\/loc>/g)]
+    .map(match => match[1] || '/');
+  
+  let allValid = true;
+  for (const url of sitemapUrls) {
+    const expectedPath = url === '/' 
+      ? path.join(distDir, 'index.html')
+      : path.join(distDir, url, 'index.html');
+    
+    if (!fs.existsSync(expectedPath)) {
+      console.error(`  ✗ Sitemap URL ${url} has no prerendered file at ${path.relative(distDir, expectedPath)}`);
+      allValid = false;
+    } else {
+      console.log(`  ✓ ${url}`);
+    }
+  }
+  
+  if (!allValid) {
+    console.error('\n❌ Some sitemap URLs are missing prerendered files!');
+    process.exit(1);
+  }
+  
+  console.log(`\n✅ All ${sitemapUrls.length} sitemap URLs have prerendered files.`);
 }
 
 main();

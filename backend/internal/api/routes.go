@@ -72,11 +72,11 @@ func SetupRoutes(router *gin.Engine, db *sql.DB, redisClient *redis.Client, cfg 
 				rateLimiter.LimitEmail(3, 15*time.Minute, "password-reset-email", true),
 				authHandler.RequestPasswordReset,
 			)
-			// Validate reset token without consuming it (rate-limited to prevent token scanning)
-			authRoutes.GET("/reset-password/validate",
-				rateLimiter.Limit(10, 15*time.Minute, "password-reset-validate"),
-				authHandler.ValidatePasswordResetToken,
-			)
+		// Validate reset token without consuming it (rate-limited to prevent token scanning)
+		authRoutes.POST("/reset-password/validate",
+			rateLimiter.Limit(10, 15*time.Minute, "password-reset-validate"),
+			authHandler.ValidatePasswordResetToken,
+		)
 			// Strict rate limits: 5 password reset confirms per 15 min per IP
 			authRoutes.POST("/confirm-password-reset",
 				rateLimiter.Limit(5, 15*time.Minute, "password-reset-confirm"),

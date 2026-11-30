@@ -65,7 +65,7 @@ func TestValidatePasswordStrength(t *testing.T) {
 		},
 		{
 			name:      "at maximum length exactly",
-			password:  "P" + strings.Repeat("a", MaxPasswordBytes-10) + "ssword1!",
+			password:  "P" + strings.Repeat("a", MaxPasswordBytes-9) + "sword1!",
 			wantError: false,
 		},
 		{

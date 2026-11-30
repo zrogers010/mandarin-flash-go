@@ -136,7 +136,7 @@ const lessonHighlights = [
 export function Home() {
   return (
     <div className="space-y-10 sm:space-y-16">
-      <SEO description="Free Mandarin Chinese learning platform with interactive flashcards, HSK vocabulary, pinyin chart, grammar lessons, AI tutor, and more." />
+      <SEO description="Free Mandarin Chinese learning platform with interactive flashcards, HSK vocabulary, pinyin chart, grammar lessons, and more." />
       {/* Hero */}
       <section className="text-center space-y-5 sm:space-y-6 pt-2 sm:pt-4">
         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">

@@ -68,7 +68,7 @@ type PasswordResetConfirmRequest struct {
 
 // PasswordResetValidateRequest represents a password reset token validation request
 type PasswordResetValidateRequest struct {
-	Token string `form:"token" binding:"required"`
+	Token string `json:"token" binding:"required"`
 }
 
 // EmailVerificationRequest represents an email verification request
@@ -512,10 +512,9 @@ func (ah *AuthHandler) RequestPasswordReset(c *gin.Context) {
 // ValidatePasswordResetToken checks if a reset token is valid without consuming it
 func (ah *AuthHandler) ValidatePasswordResetToken(c *gin.Context) {
 	var req PasswordResetValidateRequest
-	if err := c.ShouldBindQuery(&req); err != nil {
+	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error":   "Invalid request",
-			"details": err.Error(),
+			"error": "Invalid or expired reset token",
 		})
 		return
 	}
