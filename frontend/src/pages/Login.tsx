@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
-import { IconAlertCircle, IconEye, IconEyeOff, IconLock, IconMail } from '@tabler/icons-react'
+import { IconAlertCircle, IconEye, IconEyeOff } from '@tabler/icons-react'
 import { SEO } from '@/components/SEO'
 import { LOGIN_ERROR_MESSAGE } from '@/lib/authErrors'
 

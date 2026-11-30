@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { IconAlertCircle, IconArrowLeft, IconCircleCheck, IconEye, IconEyeOff, IconCircleX } from '@tabler/icons-react'
 import { SEO } from '@/components/SEO'
 import { stripAuthTokenFromUrl } from '@/lib/stripAuthToken'
-import { validatePassword, getPasswordRequirementsText } from '@/lib/passwordValidation'
+import { validatePassword } from '@/lib/passwordValidation'
 
 export const ResetPassword: React.FC = () => {
   const [password, setPassword] = useState('')

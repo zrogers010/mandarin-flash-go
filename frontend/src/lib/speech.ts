@@ -19,7 +19,7 @@ export async function speakText(text: string, lang: 'zh' | 'en') {
 
   try {
     const response = await api.post('/tts', { text, lang }, { responseType: 'blob' })
-    const contentType = response.headers['content-type'] || ''
+    const contentType = String(response.headers['content-type'] || '')
     if (response.status === 200 && contentType.includes('audio')) {
       const blob = new Blob([response.data], { type: 'audio/mpeg' })
       const blobUrl = URL.createObjectURL(blob)

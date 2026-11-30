@@ -1,7 +1,7 @@
 import { ReactNode, useState, useRef, useEffect, type KeyboardEvent as ReactKeyboardEvent, type FocusEvent as ReactFocusEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  BookOpen, Brain, Search, MessageCircle, User, LogOut, LogIn,
+  BookOpen, Brain, Search, User, LogOut, LogIn,
   UserPlus, Settings, BarChart3, ChevronDown, Menu, X,
   GraduationCap, Volume2, BookTemplate, Utensils, Sun, Moon,
   CalendarClock, Dumbbell, type LucideIcon,
