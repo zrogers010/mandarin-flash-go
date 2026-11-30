@@ -35,7 +35,7 @@ jobs:
     
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:15
+        image: postgres:15
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -210,7 +210,7 @@ jobs:
         run: |
           # Pull image with retries to handle transient rate limit errors
           for attempt in 1 2 3; do
-            if docker pull public.ecr.aws/docker/library/postgres:15; then
+            if docker pull postgres:15; then
               echo "Successfully pulled postgres image"
               break
             else
@@ -231,7 +231,7 @@ jobs:
               -e POSTGRES_PASSWORD=postgres \
               -e POSTGRES_DB=chinese_learning_test \
               -p 5432:5432 \
-              public.ecr.aws/docker/library/postgres:15; then
+              postgres:15; then
               echo "Successfully started postgres container"
               break
             else
@@ -417,7 +417,7 @@ jobs:
     
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:15
+        image: postgres:15
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: chinese_learning_test
@@ -430,7 +430,7 @@ jobs:
           - 5432:5432
       
       redis:
-        image: public.ecr.aws/docker/library/redis:7
+        image: redis:7
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 10s
@@ -555,7 +555,7 @@ jobs:
     
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:15
+        image: postgres:15
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: chinese_learning_test
