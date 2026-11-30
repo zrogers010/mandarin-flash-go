@@ -41,8 +41,9 @@ export function Practice() {
   return (
     <div className="space-y-10">
       <SEO
-        title="Practice Mandarin"
-        description="Practice Mandarin Chinese with flashcards, quizzes, a searchable dictionary, and an AI-powered conversation tutor."
+        title="Practice Chinese"
+        description="Practice speaking, listening, and writing Chinese. Interactive exercises for all skill levels."
+        canonical="https://mandarinflash.com/practice"
       />
 
       <div className="text-center space-y-3">
@@ -54,8 +55,8 @@ export function Practice() {
           Practice Mandarin Chinese
         </h1>
         <p className="text-gray-600 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-          Reinforce your learning with interactive tools — flashcards for drilling vocabulary,
-          a comprehensive dictionary, and an AI tutor for real conversation practice.
+          Reinforce your learning with interactive tools — flashcards for drilling vocabulary
+          and a comprehensive dictionary.
         </p>
       </div>
 

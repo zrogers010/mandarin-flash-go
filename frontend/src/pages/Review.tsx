@@ -196,7 +196,11 @@ export function Review() {
 	// ---------- Landing ----------
 	return (
 		<div className="space-y-6 sm:space-y-8 max-w-3xl mx-auto">
-			<SEO title="Review" description="Spaced-repetition review of your Mandarin vocabulary." />
+			<SEO 
+				title="Review Vocabulary" 
+				description="Review your Chinese vocabulary with spaced repetition. Keep your words fresh and improve long-term retention."
+				canonical="https://mandarinflash.com/review"
+			/>
 			<div className="text-center">
 				<h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Review</h1>
 				<p className="text-gray-600 text-sm sm:text-base">

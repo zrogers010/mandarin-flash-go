@@ -58,6 +58,26 @@ const routes = {
     description: 'Try a sample Chinese lesson before signing up. Experience interactive vocabulary learning with no account required.',
     noindex: false
   },
+  '/learn': {
+    title: 'Learn New Words',
+    description: 'Learn new Chinese vocabulary with spaced repetition. Add new HSK words to your study queue and start building your vocabulary.',
+    noindex: false
+  },
+  '/flashcards': {
+    title: 'Flashcards & Quizzes',
+    description: 'Practice Chinese vocabulary with interactive flashcards and scored quizzes. Test your HSK knowledge and track your progress.',
+    noindex: false
+  },
+  '/practice': {
+    title: 'Practice Chinese',
+    description: 'Practice speaking, listening, and writing Chinese. Interactive exercises for all skill levels.',
+    noindex: false
+  },
+  '/review': {
+    title: 'Review Vocabulary',
+    description: 'Review your Chinese vocabulary with spaced repetition. Keep your words fresh and improve long-term retention.',
+    noindex: false
+  },
   '/terms': {
     title: 'Terms of Service',
     description: 'Terms of Service for MandarinFlash. Read our terms and conditions for using the platform.',

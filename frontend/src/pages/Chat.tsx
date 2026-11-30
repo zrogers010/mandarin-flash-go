@@ -1,8 +1,14 @@
 import { Bot, MessageCircle, Sparkles } from 'lucide-react'
+import { SEO } from '@/components/SEO'
 
 export function Chat() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-12rem)] max-w-2xl mx-auto px-4">
+      <SEO 
+        title="AI Chinese Tutor"
+        description="Practice Chinese conversation with an AI tutor. Coming soon."
+        noindex
+      />
       <div className="text-center">
         <div className="w-20 h-20 rounded-full bg-primary-100 flex items-center justify-center mx-auto mb-6">
           <Bot className="w-10 h-10 text-primary-600" />

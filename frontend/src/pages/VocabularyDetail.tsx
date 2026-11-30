@@ -7,6 +7,7 @@ import { speakText } from '@/lib/speech'
 import { parseDefinitions } from '@/lib/definitions'
 import { guestStorage } from '@/lib/guestStorage'
 import { useAuth } from '@/contexts/AuthContext'
+import { SEO } from '@/components/SEO'
 
 export function VocabularyDetail() {
   const { id } = useParams<{ id: string }>()
@@ -59,8 +60,19 @@ export function VocabularyDetail() {
     )
   }
 
+  const title = vocabulary ? `${vocabulary.chinese} (${vocabulary.pinyin}) - ${vocabulary.english}` : 'Vocabulary'
+  const description = vocabulary 
+    ? `Learn ${vocabulary.chinese} (${vocabulary.pinyin}): ${vocabulary.english}. HSK ${vocabulary.hsk_level} Chinese vocabulary with pinyin, definitions, and examples.`
+    : 'Chinese vocabulary with pinyin and definitions.'
+  const canonical = vocabulary ? `https://mandarinflash.com/vocabulary/${vocabulary.id}` : undefined
+
   return (
     <div className="space-y-8">
+      <SEO 
+        title={title}
+        description={description}
+        canonical={canonical}
+      />
       {/* Header */}
       <div className="flex items-center space-x-4">
         <button
