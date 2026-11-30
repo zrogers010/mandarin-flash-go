@@ -43,8 +43,8 @@ export function Learn() {
   return (
     <div className="space-y-10">
       <SEO
-        title="Learn New Words"
-        description="Learn new Chinese vocabulary with spaced repetition. Add new HSK words to your study queue and start building your vocabulary."
+        title="Learn Mandarin"
+        description="Learn Mandarin Chinese with interactive tools — pinyin pronunciation chart, structured grammar lessons, and topic-based vocabulary."
         canonical="https://mandarinflash.com/learn"
       />
 

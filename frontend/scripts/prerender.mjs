@@ -59,8 +59,8 @@ const routes = {
     noindex: false
   },
   '/learn': {
-    title: 'Learn New Words',
-    description: 'Learn new Chinese vocabulary with spaced repetition. Add new HSK words to your study queue and start building your vocabulary.',
+    title: 'Learn Mandarin',
+    description: 'Learn Mandarin Chinese with interactive tools — pinyin pronunciation chart, structured grammar lessons, and topic-based vocabulary.',
     noindex: false
   },
   '/flashcards': {
@@ -71,11 +71,6 @@ const routes = {
   '/practice': {
     title: 'Practice Chinese',
     description: 'Practice speaking, listening, and writing Chinese. Interactive exercises for all skill levels.',
-    noindex: false
-  },
-  '/review': {
-    title: 'Review Vocabulary',
-    description: 'Review your Chinese vocabulary with spaced repetition. Keep your words fresh and improve long-term retention.',
     noindex: false
   },
   '/terms': {
