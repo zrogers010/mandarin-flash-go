@@ -79,9 +79,15 @@ export function Lessons() {
       ? 'Learn vocabulary organized by real-life topics and categories.'
       : 'Browse all available lessons across grammar and topic categories.'
 
+  const canonicalUrl = isGrammarView(location.pathname)
+    ? 'https://mandarinflash.com/lessons/grammar'
+    : isTopicsView(location.pathname)
+      ? 'https://mandarinflash.com/lessons/topics'
+      : 'https://mandarinflash.com/lessons'
+
   return (
     <div className="space-y-8">
-      <SEO title={title} description={description} />
+      <SEO title={title} description={description} canonical={canonicalUrl} />
       {/* Header */}
       <div className="text-center space-y-3">
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900">{title}</h1>

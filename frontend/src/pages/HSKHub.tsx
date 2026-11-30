@@ -57,6 +57,7 @@ export function HSKHub() {
       <SEO
         title="HSK Study Guide"
         description="Study for the HSK exam with MandarinFlash. Browse vocabulary for HSK levels 1-5 (HSK 6 coming soon), practice with flashcards, and track your progress."
+        canonical="https://mandarinflash.com/hsk"
       />
       {/* Header */}
       <div className="text-center space-y-3">

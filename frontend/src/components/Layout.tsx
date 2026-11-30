@@ -76,12 +76,6 @@ const navigation: NavItem[] = [
     icon: Search,
     href: '/dictionary',
   },
-  {
-    name: 'AI Tutor',
-    icon: MessageCircle,
-    href: '/chat',
-    badge: 'Soon',
-  },
 ]
 
 function isNavActive(item: NavItem, pathname: string): boolean {

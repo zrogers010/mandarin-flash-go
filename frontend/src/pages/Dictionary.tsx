@@ -5,6 +5,7 @@ import { Search, ArrowRight, BookOpen } from 'lucide-react'
 import { dictionaryApi } from '@/lib/api'
 import { Pagination } from '@/components/Pagination'
 import { shortDefinition } from '@/lib/definitions'
+import { SEO } from '@/components/SEO'
 
 export function Dictionary() {
   const [query, setQuery] = useState('')
@@ -44,6 +45,10 @@ export function Dictionary() {
 
   return (
     <div className="space-y-8">
+      <SEO 
+        title="Chinese Dictionary" 
+        description="Search over 120,000 Chinese words and phrases. Look up characters, pinyin, or English meanings from CC-CEDICT and all HSK 1–5 vocabulary."
+      />
       {/* Header */}
       <div className="text-center">
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Chinese Dictionary</h1>

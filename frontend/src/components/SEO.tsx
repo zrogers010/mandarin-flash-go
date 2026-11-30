@@ -16,13 +16,14 @@ const OG_IMAGE = `${SITE_URL}/og-image.png`
 export function SEO({ title, description, canonical, type = 'website', noindex = false }: SEOProps) {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Learn Mandarin Chinese`
   const desc = description || DEFAULT_DESCRIPTION
-  const url = canonical || SITE_URL
+  const url = canonical || `${SITE_URL}${window.location.pathname}`
 
   return (
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={desc} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
+      <link rel="canonical" href={url} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={desc} />
       <meta property="og:type" content={type} />
@@ -31,7 +32,6 @@ export function SEO({ title, description, canonical, type = 'website', noindex =
       <meta property="og:image" content={OG_IMAGE} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      {canonical && <link rel="canonical" href={canonical} />}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:site" content="@mandarinflash" />
       <meta name="twitter:title" content={fullTitle} />

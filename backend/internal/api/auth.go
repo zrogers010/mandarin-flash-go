@@ -219,6 +219,7 @@ func (ah *AuthHandler) Login(c *gin.Context) {
 	// Normalize email to lowercase and trim whitespace
 	req.Email = strings.ToLower(strings.TrimSpace(req.Email))
 
+	// For login, only validate length (not strength) to allow legacy passwords
 	if err := auth.ValidatePasswordLength(req.Password); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -514,7 +515,7 @@ func (ah *AuthHandler) ConfirmPasswordReset(c *gin.Context) {
 		return
 	}
 
-	if err := auth.ValidatePasswordLength(req.Password); err != nil {
+	if err := auth.ValidatePasswordStrength(req.Password); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
