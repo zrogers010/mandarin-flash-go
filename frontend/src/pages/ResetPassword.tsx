@@ -27,9 +27,26 @@ export const ResetPassword: React.FC = () => {
     if (!token) {
       setTokenValid(false)
       setError('Invalid or missing reset token')
-    } else {
-      setTokenValid(true)
+      return
     }
+
+    // Validate token with backend before showing form
+    const validateToken = async () => {
+      try {
+        const response = await fetch(`/api/v1/auth/reset-password/validate?token=${encodeURIComponent(token)}`)
+        if (response.ok) {
+          setTokenValid(true)
+        } else {
+          setTokenValid(false)
+          setError('Invalid or expired reset token')
+        }
+      } catch {
+        setTokenValid(false)
+        setError('Unable to validate reset token')
+      }
+    }
+
+    validateToken()
   }, [token])
 
   const passwordValidation = validatePassword(password)

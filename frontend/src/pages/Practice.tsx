@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Brain, Search, MessageCircle, ArrowRight, Sparkles, BookOpen, CalendarClock } from 'lucide-react'
+import { Brain, Search, ArrowRight, BookOpen, CalendarClock } from 'lucide-react'
 import { SEO } from '@/components/SEO'
 
 const tools = [
@@ -26,15 +26,6 @@ const tools = [
     href: '/dictionary',
     color: 'bg-primary-800',
     cta: 'Open Dictionary',
-  },
-  {
-    name: 'AI Chinese Tutor',
-    description: 'Practice real conversation with an AI-powered tutor — instant corrections, explanations, and personalized guidance. Launching soon.',
-    icon: MessageCircle,
-    href: '/chat',
-    color: 'bg-purple-600',
-    cta: 'Learn More',
-    badge: 'Coming Soon',
   },
 ]
 
@@ -84,12 +75,6 @@ export function Practice() {
                   <h2 className="text-lg font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
                     {tool.name}
                   </h2>
-                  {tool.badge && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
-                      <Sparkles className="w-3 h-3" />
-                      {tool.badge}
-                    </span>
-                  )}
                 </div>
                 <p className="text-gray-600 text-sm leading-relaxed mt-1">
                   {tool.description}

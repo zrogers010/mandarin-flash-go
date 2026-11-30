@@ -19,7 +19,6 @@ const hskLinks = [
 const practiceLinks = [
   { name: 'Flashcards', href: '/flashcards' },
   { name: 'Dictionary', href: '/dictionary' },
-  { name: 'AI Tutor', href: '/chat' },
   { name: 'Progress', href: '/progress' },
 ]
 
