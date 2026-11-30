@@ -45,6 +45,7 @@ export function Learn() {
       <SEO
         title="Learn Mandarin"
         description="Learn Mandarin Chinese with interactive tools — pinyin pronunciation chart, structured grammar lessons, and topic-based vocabulary."
+        canonical="https://mandarinflash.com/learn"
       />
 
       <div className="text-center space-y-3">
@@ -137,7 +138,7 @@ export function Learn() {
       <section className="bg-gradient-to-r from-primary-600 to-primary-800 rounded-xl p-5 sm:p-8 text-white text-center space-y-3">
         <h2 className="text-xl sm:text-2xl font-bold">Ready to Practice?</h2>
         <p className="text-primary-100 max-w-xl mx-auto text-sm sm:text-base">
-          Reinforce what you've learned with flashcards, quizzes, and AI-powered conversation practice.
+          Reinforce what you've learned with flashcards and quizzes.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-1">
           <Link to="/flashcards" className="inline-flex items-center justify-center gap-2 bg-white text-primary-700 font-medium px-5 py-2.5 rounded-lg hover:bg-primary-50 transition-colors text-sm">

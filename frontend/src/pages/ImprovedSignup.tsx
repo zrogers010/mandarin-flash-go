@@ -3,12 +3,8 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { readAccessToken } from '../lib/authSession'
 import { IconCircleCheck, IconCircleX, IconEye, IconEyeOff } from '@tabler/icons-react'
-
-interface PasswordStrength {
-  score: number
-  feedback: string
-  color: string
-}
+import { SEO } from '@/components/SEO'
+import { validatePassword } from '@/lib/passwordValidation'
 
 export default function ImprovedSignup() {
   const [email, setEmail] = useState('')
@@ -59,53 +55,7 @@ export default function ImprovedSignup() {
     return true
   }
 
-  const calculatePasswordStrength = (pwd: string): PasswordStrength => {
-    if (!pwd) {
-      return { score: 0, feedback: '', color: 'gray' }
-    }
-
-    let score = 0
-    const feedback: string[] = []
-
-    if (pwd.length >= 8) score++
-    else feedback.push('at least 8 characters')
-
-    if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) score++
-    else feedback.push('uppercase and lowercase letters')
-
-    if (/\d/.test(pwd)) score++
-    else feedback.push('a number')
-
-    if (/[^a-zA-Z0-9]/.test(pwd)) score++
-    else feedback.push('a special character')
-
-    let strengthText = ''
-    let color = 'gray'
-    
-    if (score === 0) {
-      strengthText = ''
-    } else if (score <= 1) {
-      strengthText = 'Weak'
-      color = 'red'
-    } else if (score === 2) {
-      strengthText = 'Fair'
-      color = 'yellow'
-    } else if (score === 3) {
-      strengthText = 'Good'
-      color = 'blue'
-    } else {
-      strengthText = 'Strong'
-      color = 'green'
-    }
-
-    const feedbackText = feedback.length > 0 
-      ? `Add ${feedback.join(', ')}`
-      : 'Great password!'
-
-    return { score, feedback: strengthText + (feedback.length > 0 ? ` — ${feedbackText}` : ''), color }
-  }
-
-  const passwordStrength = calculatePasswordStrength(password)
+  const passwordValidation = validatePassword(password)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -115,8 +65,8 @@ export default function ImprovedSignup() {
 
     if (!validateEmail(email)) return
 
-    if (password.length < 8) {
-      setPasswordError('Password must be at least 8 characters')
+    if (!passwordValidation.isValid) {
+      setPasswordError('Password does not meet all requirements')
       return
     }
 
@@ -151,12 +101,14 @@ export default function ImprovedSignup() {
   }
 
   return (
-    <div className="bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-gray-900 dark:to-gray-800 px-4 pt-6 pb-10 sm:pt-10 sm:pb-16">
-      <div className="max-w-md w-full mx-auto">
-        <div className="text-center mb-6 sm:mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">
-            Start Learning Chinese
-          </h1>
+    <>
+      <SEO title="Sign Up" description="Create a free account to save your progress, track your HSK study, and access all MandarinFlash features." noindex />
+      <div className="bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-gray-900 dark:to-gray-800 px-4 pt-6 pb-10 sm:pt-10 sm:pb-16">
+        <div className="max-w-md w-full mx-auto">
+          <div className="text-center mb-6 sm:mb-8">
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2">
+              Start Learning Chinese
+            </h1>
           <p className="text-gray-600 dark:text-gray-400">
             Create a free account to save your HSK flashcards, quizzes, and progress.
           </p>
@@ -244,28 +196,28 @@ export default function ImprovedSignup() {
               </div>
               
               {password && (
-                <div id="password-strength" className="mt-2">
-                  <div className="flex items-center gap-1 mb-1">
-                    {[1, 2, 3, 4].map((level) => (
-                      <div
-                        key={level}
-                        className={`h-1 flex-1 rounded-full transition-colors ${
-                          level <= passwordStrength.score
-                            ? passwordStrength.color === 'red'
-                              ? 'bg-red-500'
-                              : passwordStrength.color === 'yellow'
-                              ? 'bg-yellow-500'
-                              : passwordStrength.color === 'blue'
-                              ? 'bg-blue-500'
-                              : 'bg-green-500'
-                            : 'bg-gray-200 dark:bg-gray-600'
-                        }`}
-                      />
+                <div id="password-strength" className="mt-3 space-y-2">
+                  <p className="text-xs font-medium text-gray-700 dark:text-gray-300">Password requirements:</p>
+                  <div className="space-y-1">
+                    {[
+                      { met: passwordValidation.hasMinLength, text: 'At least 8 characters' },
+                      { met: passwordValidation.hasUpperCase, text: 'One uppercase letter' },
+                      { met: passwordValidation.hasLowerCase, text: 'One lowercase letter' },
+                      { met: passwordValidation.hasNumber, text: 'One number' },
+                      { met: passwordValidation.hasSpecialChar, text: 'One special character' }
+                    ].map((req, i) => (
+                      <div key={i} className="flex items-center gap-2 text-xs">
+                        {req.met ? (
+                          <IconCircleCheck className="h-4 w-4 text-green-600 dark:text-green-400" />
+                        ) : (
+                          <IconCircleX className="h-4 w-4 text-gray-400" />
+                        )}
+                        <span className={req.met ? 'text-green-700 dark:text-green-300' : 'text-gray-600 dark:text-gray-400'}>
+                          {req.text}
+                        </span>
+                      </div>
                     ))}
                   </div>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">
-                    {passwordStrength.feedback}
-                  </p>
                 </div>
               )}
               
@@ -279,7 +231,7 @@ export default function ImprovedSignup() {
 
             <button
               type="submit"
-              disabled={isLoading || !email || !password || !!emailError}
+              disabled={isLoading || !email || !password || !!emailError || !passwordValidation.isValid}
               className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold py-3 px-4 rounded-lg transition-colors focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
             >
               {isLoading ? (
@@ -324,5 +276,6 @@ export default function ImprovedSignup() {
         </div>
       </div>
     </div>
+    </>
   )
 }

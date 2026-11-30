@@ -5,7 +5,7 @@ import { SEO } from '@/components/SEO'
 export function NotFound() {
   return (
     <div className="max-w-2xl mx-auto text-center py-16">
-      <SEO title="Page Not Found" />
+      <SEO title="Page Not Found" description="This page doesn't exist. Navigate back to explore HSK vocabulary, flashcards, and Chinese lessons." noindex />
       <div className="text-7xl font-bold chinese-text text-primary-600 mb-4">四〇四</div>
       <h1 className="text-3xl font-bold text-gray-900 mb-3">Page not found</h1>
       <p className="text-gray-600 mb-8">

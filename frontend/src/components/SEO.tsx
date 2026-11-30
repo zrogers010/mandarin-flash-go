@@ -10,19 +10,23 @@ interface SEOProps {
 
 const SITE_NAME = 'MandarinFlash'
 const SITE_URL = 'https://mandarinflash.com'
-const DEFAULT_DESCRIPTION = 'Free Mandarin Chinese learning platform with interactive flashcards, HSK vocabulary, pinyin chart, grammar lessons, AI tutor, and more.'
+const DEFAULT_DESCRIPTION = 'Free Mandarin Chinese learning platform with interactive flashcards, HSK vocabulary, pinyin chart, and grammar lessons.'
 const OG_IMAGE = `${SITE_URL}/og-image.png`
 
 export function SEO({ title, description, canonical, type = 'website', noindex = false }: SEOProps) {
   const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Learn Mandarin Chinese`
   const desc = description || DEFAULT_DESCRIPTION
-  const url = canonical || SITE_URL
+  // Remove trailing slashes from canonical URLs
+  const pathname = window.location.pathname.replace(/\/$/, '') || '/'
+  const url = canonical || `${SITE_URL}${pathname}`
 
   return (
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={desc} />
-      {noindex && <meta name="robots" content="noindex, nofollow" />}
+      {/* Explicitly override app-shell's noindex for indexable pages */}
+      <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+      <link rel="canonical" href={url} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={desc} />
       <meta property="og:type" content={type} />
@@ -31,7 +35,6 @@ export function SEO({ title, description, canonical, type = 'website', noindex =
       <meta property="og:image" content={OG_IMAGE} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      {canonical && <link rel="canonical" href={canonical} />}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:site" content="@mandarinflash" />
       <meta name="twitter:title" content={fullTitle} />

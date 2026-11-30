@@ -8,6 +8,7 @@ import { QuizCard } from '@/components/QuizCard'
 import { celebrate, streakBurst } from '@/lib/celebrate'
 import { useAuth } from '@/contexts/AuthContext'
 import { persistGuestStudySession } from '@/lib/guestStorage'
+import { SEO } from '@/components/SEO'
 
 type QuizType = 'practice' | 'scored'
 
@@ -605,6 +606,11 @@ export function Quiz() {
 
 	return (
 		<div className="space-y-6 sm:space-y-8">
+			<SEO 
+				title="Flashcards & Quizzes"
+				description="Practice Chinese vocabulary with interactive flashcards and scored quizzes. Test your HSK knowledge and track your progress."
+				canonical="https://mandarinflash.com/flashcards"
+			/>
 			{/* Header */}
 			<div className="text-center">
 				<h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 sm:mb-4">Flashcards</h1>

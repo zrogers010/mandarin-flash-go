@@ -1,19 +1,25 @@
 import { Bot, MessageCircle, Sparkles } from 'lucide-react'
+import { SEO } from '@/components/SEO'
 
 export function Chat() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-12rem)] max-w-2xl mx-auto px-4">
+      <SEO 
+        title="Coming Soon"
+        description="New features coming soon to MandarinFlash."
+        noindex
+      />
       <div className="text-center">
         <div className="w-20 h-20 rounded-full bg-primary-100 flex items-center justify-center mx-auto mb-6">
           <Bot className="w-10 h-10 text-primary-600" />
         </div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-3">AI Chinese Tutor</h1>
+        <h1 className="text-3xl font-bold text-gray-900 mb-3">Coming Soon</h1>
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-200 rounded-full text-amber-700 text-sm font-medium mb-6">
           <Sparkles className="w-4 h-4" />
-          Coming Soon
+          In Development
         </div>
         <p className="text-gray-600 text-lg mb-8 max-w-md mx-auto">
-          Practice Chinese conversation with an AI tutor that can help with vocabulary, grammar, pronunciation, and more.
+          We're working on new features to help you learn Chinese even faster. Stay tuned!
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto mb-10">

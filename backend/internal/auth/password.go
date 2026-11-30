@@ -6,6 +6,8 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"regexp"
+	"strings"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -14,6 +16,13 @@ const (
 	BcryptCost        = 12
 	MinPasswordLength = 8
 	MaxPasswordBytes  = 72 // bcrypt silently truncates past 72 bytes
+)
+
+var (
+	hasUpperCase   = regexp.MustCompile(`[A-Z]`)
+	hasLowerCase   = regexp.MustCompile(`[a-z]`)
+	hasNumber      = regexp.MustCompile(`\d`)
+	hasSpecialChar = regexp.MustCompile(`[^a-zA-Z0-9]`)
 )
 
 // DummyPasswordHash is a real bcrypt hash used on unknown-email logins so
@@ -39,9 +48,44 @@ func ValidatePasswordLength(password string) error {
 	return nil
 }
 
+// ValidatePasswordStrength enforces password complexity requirements:
+// - At least 8 characters
+// - At least one uppercase letter
+// - At least one lowercase letter
+// - At least one number
+// - At least one special character
+func ValidatePasswordStrength(password string) error {
+	var missing []string
+
+	if len(password) < MinPasswordLength {
+		missing = append(missing, fmt.Sprintf("at least %d characters", MinPasswordLength))
+	}
+	if len(password) > MaxPasswordBytes {
+		return fmt.Errorf("password must be at most %d characters", MaxPasswordBytes)
+	}
+	if !hasUpperCase.MatchString(password) {
+		missing = append(missing, "one uppercase letter")
+	}
+	if !hasLowerCase.MatchString(password) {
+		missing = append(missing, "one lowercase letter")
+	}
+	if !hasNumber.MatchString(password) {
+		missing = append(missing, "one number")
+	}
+	if !hasSpecialChar.MatchString(password) {
+		missing = append(missing, "one special character")
+	}
+
+	if len(missing) > 0 {
+		return fmt.Errorf("password must include %s", strings.Join(missing, ", "))
+	}
+
+	return nil
+}
+
 // HashPassword hashes a password using bcrypt
 func HashPassword(password string) (string, error) {
-	if err := ValidatePasswordLength(password); err != nil {
+	if err := ValidatePasswordStrength(password); err != nil {
 		return "", err
 	}
 	hashedBytes, err := bcrypt.GenerateFromPassword([]byte(password), BcryptCost)

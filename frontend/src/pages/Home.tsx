@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, Brain, Search, BarChart3, ArrowRight, Sparkles, MessageCircle, CheckCircle2, Volume2, BookTemplate, GraduationCap, CalendarClock } from 'lucide-react'
+import { BookOpen, Brain, Search, BarChart3, ArrowRight, CheckCircle2, Volume2, BookTemplate, GraduationCap, CalendarClock } from 'lucide-react'
 import { SEO } from '@/components/SEO'
 import { learningApi } from '@/lib/api'
 import { useAuth } from '@/contexts/AuthContext'
@@ -136,7 +136,7 @@ const lessonHighlights = [
 export function Home() {
   return (
     <div className="space-y-10 sm:space-y-16">
-      <SEO description="Free Mandarin Chinese learning platform with interactive flashcards, HSK vocabulary, pinyin chart, grammar lessons, AI tutor, and more." />
+      <SEO description="Free Mandarin Chinese learning platform with interactive flashcards, HSK vocabulary, pinyin chart, grammar lessons, and more." />
       {/* Hero */}
       <section className="text-center space-y-5 sm:space-y-6 pt-2 sm:pt-4">
         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
@@ -257,26 +257,6 @@ export function Home() {
             </Link>
           ))}
         </div>
-      </section>
-
-      {/* AI Chatbot Teaser */}
-      <section className="bg-gradient-to-r from-primary-700 to-primary-900 rounded-xl p-5 sm:p-8 text-white text-center space-y-3">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/15 rounded-full text-sm font-medium">
-          <Sparkles className="w-3.5 h-3.5" />
-          Coming Soon
-        </div>
-        <div className="flex items-center justify-center gap-2 sm:gap-3">
-          <MessageCircle className="w-6 h-6 sm:w-8 sm:h-8" />
-          <h2 className="text-xl sm:text-2xl font-bold">AI Chinese Tutor</h2>
-        </div>
-        <p className="text-primary-100 max-w-2xl mx-auto leading-relaxed text-sm sm:text-base">
-          Real-time conversation practice with instant feedback and corrections is on the way.
-          In the meantime, drill vocabulary with flashcards and spaced-repetition reviews.
-        </p>
-        <Link to="/flashcards" className="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 text-white font-medium px-5 py-2.5 rounded-lg transition-colors text-sm">
-          Start with Flashcards
-          <ArrowRight className="w-4 h-4" />
-        </Link>
       </section>
 
       {/* Bottom CTA */}

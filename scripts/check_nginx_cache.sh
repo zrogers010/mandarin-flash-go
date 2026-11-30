@@ -10,9 +10,19 @@ DEV="$ROOT/frontend/nginx.conf"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 for conf in "$PROD" "$DEV"; do
-  grep -q 'location = /index.html' "$conf" || fail "$conf missing location = /index.html"
+  # Find the HTML location block and verify it has no-cache inside it
+  # First filter out comment lines, then extract the block
+  html_block=$(grep -v '^[[:space:]]*#' "$conf" | awk '/location ~ \\\.html\$/{flag=1} flag; /}/{if(flag) print; flag=0}')
+  
+  if [ -z "$html_block" ]; then
+    fail "$conf missing uncommented 'location ~ \.html\$' block"
+  fi
+  
+  if ! echo "$html_block" | grep -q 'Cache-Control "no-cache, must-revalidate"'; then
+    fail "$conf HTML location block missing 'Cache-Control \"no-cache, must-revalidate\"'"
+  fi
+  
   grep -q 'location \^~ /assets/' "$conf" || fail "$conf missing location ^~ /assets/"
-  grep -q 'Cache-Control "no-cache, must-revalidate"' "$conf" || fail "$conf missing HTML no-cache"
   grep -q 'Cache-Control "public, max-age=31536000, immutable"' "$conf" || fail "$conf missing hashed-asset immutable cache"
 done
 

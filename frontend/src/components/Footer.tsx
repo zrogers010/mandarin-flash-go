@@ -19,7 +19,6 @@ const hskLinks = [
 const practiceLinks = [
   { name: 'Flashcards', href: '/flashcards' },
   { name: 'Dictionary', href: '/dictionary' },
-  { name: 'AI Tutor', href: '/chat' },
   { name: 'Progress', href: '/progress' },
 ]
 
@@ -37,7 +36,7 @@ export function Footer() {
               <span className="text-lg font-bold text-gradient">MandarinFlash</span>
             </Link>
             <p className="text-sm text-gray-500 leading-relaxed">
-              Free, data-driven Mandarin learning with AI-powered tools and interactive flashcards.
+              Free, data-driven Mandarin learning with interactive flashcards and spaced repetition.
             </p>
           </div>
 

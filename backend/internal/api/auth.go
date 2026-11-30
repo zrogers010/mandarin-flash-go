@@ -66,6 +66,11 @@ type PasswordResetConfirmRequest struct {
 	Password string `json:"password" binding:"required,min=8"`
 }
 
+// PasswordResetValidateRequest represents a password reset token validation request
+type PasswordResetValidateRequest struct {
+	Token string `json:"token" binding:"required"`
+}
+
 // EmailVerificationRequest represents an email verification request
 type EmailVerificationRequest struct {
 	Token string `json:"token" binding:"required"`
@@ -219,6 +224,7 @@ func (ah *AuthHandler) Login(c *gin.Context) {
 	// Normalize email to lowercase and trim whitespace
 	req.Email = strings.ToLower(strings.TrimSpace(req.Email))
 
+	// For login, only validate length (not strength) to allow legacy passwords
 	if err := auth.ValidatePasswordLength(req.Password); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -503,6 +509,48 @@ func (ah *AuthHandler) RequestPasswordReset(c *gin.Context) {
 	})
 }
 
+// ValidatePasswordResetToken checks if a reset token is valid without consuming it
+func (ah *AuthHandler) ValidatePasswordResetToken(c *gin.Context) {
+	var req PasswordResetValidateRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid or expired reset token",
+		})
+		return
+	}
+
+	// Try to find the token (without consuming it)
+	resetToken, err := ah.userRepo.GetPasswordResetToken(req.Token)
+	if err != nil || resetToken == nil {
+		// Generic error - don't reveal if token exists or not
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid or expired reset token",
+		})
+		return
+	}
+
+	// Check if token is expired
+	if time.Now().After(resetToken.ExpiresAt) {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid or expired reset token",
+		})
+		return
+	}
+
+	// Check if token has already been used
+	if resetToken.UsedAt != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid or expired reset token",
+		})
+		return
+	}
+
+	// Token is valid
+	c.JSON(http.StatusOK, gin.H{
+		"valid": true,
+	})
+}
+
 // ConfirmPasswordReset handles password reset confirmation
 func (ah *AuthHandler) ConfirmPasswordReset(c *gin.Context) {
 	var req PasswordResetConfirmRequest
@@ -514,7 +562,7 @@ func (ah *AuthHandler) ConfirmPasswordReset(c *gin.Context) {
 		return
 	}
 
-	if err := auth.ValidatePasswordLength(req.Password); err != nil {
+	if err := auth.ValidatePasswordStrength(req.Password); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

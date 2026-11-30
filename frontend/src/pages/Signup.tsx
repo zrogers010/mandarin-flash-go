@@ -2,7 +2,9 @@ import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { Eye, EyeOff, Mail, Lock, User, AlertCircle, CheckCircle } from 'lucide-react'
+import { IconCircleCheck, IconCircleX } from '@tabler/icons-react'
 import { SEO } from '@/components/SEO'
+import { validatePassword } from '@/lib/passwordValidation'
 
 export const Signup: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -27,6 +29,8 @@ export const Signup: React.FC = () => {
     })
   }
 
+  const passwordValidation = validatePassword(formData.password)
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
@@ -41,8 +45,8 @@ export const Signup: React.FC = () => {
     }
 
     // Validate password strength
-    if (formData.password.length < 8) {
-      setError('Password must be at least 8 characters long')
+    if (!passwordValidation.isValid) {
+      setError('Password does not meet all requirements')
       setIsLoading(false)
       return
     }
@@ -183,9 +187,32 @@ export const Signup: React.FC = () => {
                   </button>
                 </div>
               </div>
-              <p className="mt-1 text-xs text-gray-500">
-                Password must be at least 8 characters long
-              </p>
+              
+              {formData.password && (
+                <div className="mt-3 space-y-2">
+                  <p className="text-xs font-medium text-gray-700">Password requirements:</p>
+                  <div className="space-y-1">
+                    {[
+                      { met: passwordValidation.hasMinLength, text: 'At least 8 characters' },
+                      { met: passwordValidation.hasUpperCase, text: 'One uppercase letter' },
+                      { met: passwordValidation.hasLowerCase, text: 'One lowercase letter' },
+                      { met: passwordValidation.hasNumber, text: 'One number' },
+                      { met: passwordValidation.hasSpecialChar, text: 'One special character' }
+                    ].map((req, i) => (
+                      <div key={i} className="flex items-center gap-2 text-xs">
+                        {req.met ? (
+                          <IconCircleCheck className="h-4 w-4 text-green-600" />
+                        ) : (
+                          <IconCircleX className="h-4 w-4 text-gray-400" />
+                        )}
+                        <span className={req.met ? 'text-green-700' : 'text-gray-600'}>
+                          {req.text}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div>
@@ -227,7 +254,7 @@ export const Signup: React.FC = () => {
           <div>
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || !passwordValidation.isValid}
               className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? 'Creating account...' : 'Create account'}

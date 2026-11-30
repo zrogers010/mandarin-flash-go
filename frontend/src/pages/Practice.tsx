@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Brain, Search, MessageCircle, ArrowRight, Sparkles, BookOpen, CalendarClock } from 'lucide-react'
+import { Brain, Search, ArrowRight, BookOpen, CalendarClock } from 'lucide-react'
 import { SEO } from '@/components/SEO'
 
 const tools = [
@@ -27,15 +27,6 @@ const tools = [
     color: 'bg-primary-800',
     cta: 'Open Dictionary',
   },
-  {
-    name: 'AI Chinese Tutor',
-    description: 'Practice real conversation with an AI-powered tutor — instant corrections, explanations, and personalized guidance. Launching soon.',
-    icon: MessageCircle,
-    href: '/chat',
-    color: 'bg-purple-600',
-    cta: 'Learn More',
-    badge: 'Coming Soon',
-  },
 ]
 
 const quickStart = [
@@ -50,8 +41,9 @@ export function Practice() {
   return (
     <div className="space-y-10">
       <SEO
-        title="Practice Mandarin"
-        description="Practice Mandarin Chinese with flashcards, quizzes, a searchable dictionary, and an AI-powered conversation tutor."
+        title="Practice Chinese"
+        description="Practice speaking, listening, and writing Chinese. Interactive exercises for all skill levels."
+        canonical="https://mandarinflash.com/practice"
       />
 
       <div className="text-center space-y-3">
@@ -63,8 +55,8 @@ export function Practice() {
           Practice Mandarin Chinese
         </h1>
         <p className="text-gray-600 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
-          Reinforce your learning with interactive tools — flashcards for drilling vocabulary,
-          a comprehensive dictionary, and an AI tutor for real conversation practice.
+          Reinforce your learning with interactive tools — flashcards for drilling vocabulary
+          and a comprehensive dictionary.
         </p>
       </div>
 
@@ -84,12 +76,6 @@ export function Practice() {
                   <h2 className="text-lg font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
                     {tool.name}
                   </h2>
-                  {tool.badge && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
-                      <Sparkles className="w-3 h-3" />
-                      {tool.badge}
-                    </span>
-                  )}
                 </div>
                 <p className="text-gray-600 text-sm leading-relaxed mt-1">
                   {tool.description}
