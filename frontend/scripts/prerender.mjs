@@ -179,7 +179,35 @@ function main() {
   
   const baseHTML = fs.readFileSync(indexPath, 'utf-8');
   
-  console.log('Generating pre-rendered HTML for routes...');
+  // Create app-shell.html: index.html with no canonical and noindex
+  // This serves as the fallback for SPA routes and unknown paths
+  console.log('Creating app-shell.html...');
+  let appShellHTML = baseHTML;
+  
+  // Remove canonical (Helmet will add the correct one after hydration)
+  appShellHTML = appShellHTML.replace(
+    /<link rel="canonical" href="[^"]*"[^>]*>/g,
+    ''
+  );
+  
+  // Add noindex robots meta (indexable routes override this via Helmet)
+  if (appShellHTML.includes('<meta name="robots"')) {
+    appShellHTML = appShellHTML.replace(
+      /<meta name="robots" content="[^"]*"[^>]*>/,
+      '<meta name="robots" content="noindex" data-rh="true" />'
+    );
+  } else {
+    appShellHTML = appShellHTML.replace(
+      /(<head[^>]*>)/,
+      '$1\n    <meta name="robots" content="noindex" data-rh="true" />'
+    );
+  }
+  
+  const appShellPath = path.join(distDir, 'app-shell.html');
+  fs.writeFileSync(appShellPath, appShellHTML);
+  console.log(`  ✓ app-shell.html created`);
+  
+  console.log('\nGenerating pre-rendered HTML for routes...');
   
   // Generate HTML for each route
   for (const [route, metadata] of Object.entries(routes)) {

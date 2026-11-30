@@ -65,7 +65,14 @@ func TestValidatePasswordStrength(t *testing.T) {
 		},
 		{
 			name:      "at maximum length exactly",
-			password:  "P" + strings.Repeat("a", MaxPasswordBytes-9) + "sword1!",
+			password:  func() string {
+				// Build exactly 72 bytes: P + 64 a's + sword1!
+				pw := "P" + strings.Repeat("a", MaxPasswordBytes-8) + "sword1!"
+				if len(pw) != MaxPasswordBytes {
+					panic("test password must be exactly 72 bytes")
+				}
+				return pw
+			}(),
 			wantError: false,
 		},
 		{
