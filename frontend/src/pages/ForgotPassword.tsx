@@ -30,7 +30,7 @@ export const ForgotPassword: React.FC = () => {
 
   return (
     <>
-      <SEO title="Forgot Password" noindex />
+      <SEO title="Forgot Password" noindex canonical={null} />
       <div className="bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-gray-900 dark:to-gray-800 px-4 pt-6 pb-10 sm:pt-10 sm:pb-16">
         <div className="max-w-md w-full mx-auto">
           <Link

@@ -102,7 +102,7 @@ export default function ImprovedSignup() {
 
   return (
     <>
-      <SEO title="Sign Up" description="Create a free account to save your progress, track your HSK study, and access all MandarinFlash features." noindex />
+      <SEO title="Create Account" description="Create a free account to save your progress, track your HSK study, and access all MandarinFlash features." noindex canonical={null} />
       <div className="bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-gray-900 dark:to-gray-800 px-4 pt-6 pb-10 sm:pt-10 sm:pb-16">
         <div className="max-w-md w-full mx-auto">
           <div className="text-center mb-6 sm:mb-8">
