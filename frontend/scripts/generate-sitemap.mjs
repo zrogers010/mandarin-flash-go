@@ -3,8 +3,7 @@
 /**
  * Generate sitemap.xml with static routes and dynamic lesson routes
  * 
- * Usage:
- *   node scripts/generate-sitemap.mjs [--api-url=http://localhost:8080]
+ * Reads lesson slugs from backend SQL seed file at build time (no API needed)
  */
 
 import fs from 'fs'
@@ -16,10 +15,8 @@ const __dirname = path.dirname(__filename)
 
 const SITE_URL = 'https://mandarinflash.com'
 
-// Parse command line args
-const args = process.argv.slice(2)
-const apiUrlArg = args.find(arg => arg.startsWith('--api-url='))
-const API_URL = apiUrlArg ? apiUrlArg.split('=')[1] : process.env.VITE_API_URL || 'http://localhost:8080'
+// Path to SQL seed file with lesson data
+const LESSONS_SQL_PATH = path.join(__dirname, '..', '..', 'backend', 'db', 'migrations', '004_seed_lessons.sql')
 
 // Static routes with their priority and change frequency
 const staticRoutes = [
@@ -40,38 +37,43 @@ const staticRoutes = [
   { loc: '/privacy', priority: '0.3', changefreq: 'yearly' },
 ]
 
-async function fetchLessons() {
-  try {
-    console.log(`Fetching lessons from ${API_URL}/api/v1/lessons...`)
-    
-    const response = await fetch(`${API_URL}/api/v1/lessons`)
-    
-    if (!response.ok) {
-      console.warn(`Failed to fetch lessons: ${response.status} ${response.statusText}`)
-      console.warn('Continuing with static routes only...')
-      return []
-    }
-    
-    const data = await response.json()
-    
-    if (!data.lessons || !Array.isArray(data.lessons)) {
-      console.warn('Invalid lessons response format, expected { lessons: [...] }')
-      return []
-    }
-    
-    console.log(`Found ${data.lessons.length} lessons`)
-    
-    return data.lessons.map(lesson => ({
-      loc: `/lessons/${lesson.slug}`,
-      priority: '0.7',
-      changefreq: 'monthly',
-      lastmod: lesson.updated_at ? new Date(lesson.updated_at).toISOString().split('T')[0] : undefined
-    }))
-  } catch (error) {
-    console.warn(`Error fetching lessons: ${error.message}`)
-    console.warn('Continuing with static routes only...')
-    return []
+function parseLessonSlugs() {
+  if (!fs.existsSync(LESSONS_SQL_PATH)) {
+    console.error(`ERROR: Lesson seed file not found at ${LESSONS_SQL_PATH}`)
+    console.error('This is required for sitemap generation.')
+    process.exit(1)
   }
+  
+  const sqlContent = fs.readFileSync(LESSONS_SQL_PATH, 'utf-8')
+  
+  // Extract lesson slugs from INSERT INTO lessons statements
+  // Format: INSERT INTO lessons (slug, title, ...) VALUES (\n  'slug-name',
+  const insertBlocks = sqlContent.split('INSERT INTO lessons')
+  const slugs = []
+  
+  for (const block of insertBlocks) {
+    if (!block.includes('VALUES')) continue
+    
+    // Get the first value after VALUES (which is the slug)
+    const valuesMatch = block.match(/VALUES\s*\(\s*'([^']+)'/)
+    if (valuesMatch) {
+      slugs.push(valuesMatch[1])
+    }
+  }
+  
+  if (slugs.length === 0) {
+    console.error('ERROR: No lesson slugs found in seed file')
+    console.error('Expected to find INSERT INTO lessons ... VALUES statements')
+    process.exit(1)
+  }
+  
+  console.log(`Found ${slugs.length} lesson slugs from seed file`)
+  
+  return slugs.map(slug => ({
+    loc: `/lessons/${slug}`,
+    priority: '0.7',
+    changefreq: 'monthly'
+  }))
 }
 
 function generateSitemap(routes) {
@@ -92,11 +94,11 @@ ${urls}
 </urlset>`
 }
 
-async function main() {
+function main() {
   console.log('Generating sitemap.xml...')
   
-  // Fetch dynamic lesson routes
-  const lessonRoutes = await fetchLessons()
+  // Parse lesson slugs from SQL seed file
+  const lessonRoutes = parseLessonSlugs()
   
   // Combine static and dynamic routes
   const allRoutes = [...staticRoutes, ...lessonRoutes]
@@ -121,7 +123,9 @@ async function main() {
   console.log('✓ Sitemap generation complete')
 }
 
-main().catch(error => {
+try {
+  main()
+} catch (error) {
   console.error('Error generating sitemap:', error)
   process.exit(1)
-})
+}

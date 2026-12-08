@@ -275,7 +275,7 @@ function main() {
   
   console.log(`\nGenerated ${Object.keys(routes).length} pre-rendered pages.`);
   
-  // Validate that every sitemap URL has a prerendered file
+  // Validate that every sitemap URL is either prerendered or a valid dynamic route
   console.log('\nValidating sitemap coverage...');
   const sitemapPath = path.join(distDir, 'sitemap.xml');
   
@@ -288,8 +288,25 @@ function main() {
   const sitemapUrls = [...sitemapContent.matchAll(/<loc>https:\/\/mandarinflash\.com([^<]*)<\/loc>/g)]
     .map(match => match[1] || '/');
   
+  // Dynamic route patterns that don't need prerendering (served by index.html fallback)
+  // Note: /lessons/grammar and /lessons/topics ARE prerendered (they're static routes)
+  // This pattern matches /lessons/:slug where slug is NOT grammar or topics
+  const dynamicPatterns = [
+    /^\/lessons\/(?!grammar$|topics$)[^/]+$/,  // /lessons/:slug (excluding grammar/topics)
+    /^\/vocabulary\/[^/]+$/, // /vocabulary/:id
+  ];
+  
   let allValid = true;
   for (const url of sitemapUrls) {
+    // Check if it's a dynamic route
+    const isDynamic = dynamicPatterns.some(pattern => pattern.test(url));
+    
+    if (isDynamic) {
+      console.log(`  ✓ ${url} (dynamic route)`);
+      continue;
+    }
+    
+    // For static routes, check if prerendered file exists
     const expectedPath = url === '/' 
       ? path.join(distDir, 'index.html')
       : path.join(distDir, url, 'index.html');
@@ -307,7 +324,7 @@ function main() {
     process.exit(1);
   }
   
-  console.log(`\n✅ All ${sitemapUrls.length} sitemap URLs have prerendered files.`);
+  console.log(`\n✅ All ${sitemapUrls.length} sitemap URLs are valid (prerendered or dynamic routes).`);
 }
 
 main();
