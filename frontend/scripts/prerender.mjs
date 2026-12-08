@@ -73,6 +73,11 @@ const routes = {
     description: 'Practice speaking, listening, and writing Chinese. Interactive exercises for all skill levels.',
     noindex: false
   },
+  '/review': {
+    title: 'Review Vocabulary',
+    description: 'Spaced-repetition review of Chinese words you\'ve studied. Keep your vocabulary fresh with smart review scheduling.',
+    noindex: false
+  },
   '/terms': {
     title: 'Terms of Service',
     description: 'Terms of Service for MandarinFlash. Read our terms and conditions for using the platform.',
@@ -86,22 +91,26 @@ const routes = {
   '/login': {
     title: 'Sign In',
     description: 'Sign in to your MandarinFlash account to access your saved progress, flashcards, and study history.',
-    noindex: true
+    noindex: true,
+    nocanonical: true
   },
   '/signup': {
-    title: 'Sign Up',
+    title: 'Create Account',
     description: 'Create a free account to save your progress, track your HSK study, and access all MandarinFlash features.',
-    noindex: true
+    noindex: true,
+    nocanonical: true
   },
   '/forgot-password': {
     title: 'Forgot Password',
     description: 'Reset your MandarinFlash password. Enter your email to receive a password reset link.',
-    noindex: true
+    noindex: true,
+    nocanonical: true
   },
   '/reset-password': {
     title: 'Reset Password',
     description: 'Set a new password for your MandarinFlash account.',
-    noindex: true
+    noindex: true,
+    nocanonical: true
   },
   '/404': {
     title: 'Page Not Found',
@@ -134,11 +143,20 @@ function generateHTML(route, metadata, baseHTML) {
     `<meta name="description" content="${metadata.description}" data-rh="true" />`
   );
   
-  // Replace canonical
-  html = html.replace(
-    /<link rel="canonical" href=".*?"( \/)?>/, 
-    `<link rel="canonical" href="${canonical}" data-rh="true" />`
-  );
+  // Handle canonical - omit for auth pages (nocanonical: true)
+  if (metadata.nocanonical) {
+    // Remove canonical tag entirely for auth pages
+    html = html.replace(
+      /<link rel="canonical" href=".*?"( \/)?>\n?/g, 
+      ''
+    );
+  } else {
+    // Replace canonical for other pages
+    html = html.replace(
+      /<link rel="canonical" href=".*?"( \/)?>/, 
+      `<link rel="canonical" href="${canonical}" data-rh="true" />`
+    );
+  }
   
   // Add or update robots meta
   if (metadata.noindex) {
@@ -165,10 +183,19 @@ function generateHTML(route, metadata, baseHTML) {
     /<meta property="og:description" content=".*?"( \/)?>/, 
     `<meta property="og:description" content="${metadata.description}" data-rh="true" />`
   );
-  html = html.replace(
-    /<meta property="og:url" content=".*?"( \/)?>/, 
-    `<meta property="og:url" content="${canonical}" data-rh="true" />`
-  );
+  
+  if (metadata.nocanonical) {
+    // Remove og:url for auth pages
+    html = html.replace(
+      /<meta property="og:url" content=".*?"( \/)?>\n?/g,
+      ''
+    );
+  } else {
+    html = html.replace(
+      /<meta property="og:url" content=".*?"( \/)?>/, 
+      `<meta property="og:url" content="${canonical}" data-rh="true" />`
+    );
+  }
   
   // Update Twitter tags
   html = html.replace(
