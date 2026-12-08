@@ -4,11 +4,15 @@
  * Generate sitemap.xml with static routes and dynamic lesson routes
  * 
  * Usage:
- *   node scripts/generate-sitemap.js [--api-url=http://localhost:8080]
+ *   node scripts/generate-sitemap.mjs [--api-url=http://localhost:8080]
  */
 
-const fs = require('fs')
-const path = require('path')
+import fs from 'fs'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
 const SITE_URL = 'https://mandarinflash.com'
 
