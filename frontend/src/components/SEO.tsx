@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async'
 interface SEOProps {
   title?: string
   description?: string
-  canonical?: string
+  canonical?: string | null
   type?: 'website' | 'article'
   noindex?: boolean
 }
@@ -18,7 +18,8 @@ export function SEO({ title, description, canonical, type = 'website', noindex =
   const desc = description || DEFAULT_DESCRIPTION
   // Remove trailing slashes from canonical URLs
   const pathname = window.location.pathname.replace(/\/$/, '') || '/'
-  const url = canonical || `${SITE_URL}${pathname}`
+  // If canonical is explicitly null, omit it. If undefined, default to current page.
+  const url = canonical === null ? null : (canonical || `${SITE_URL}${pathname}`)
 
   return (
     <Helmet>
@@ -26,11 +27,11 @@ export function SEO({ title, description, canonical, type = 'website', noindex =
       <meta name="description" content={desc} />
       {/* Explicitly override app-shell's noindex for indexable pages */}
       <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
-      <link rel="canonical" href={url} />
+      {url && <link rel="canonical" href={url} />}
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={desc} />
       <meta property="og:type" content={type} />
-      <meta property="og:url" content={url} />
+      {url && <meta property="og:url" content={url} />}
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:image" content={OG_IMAGE} />
       <meta property="og:image:width" content="1200" />
