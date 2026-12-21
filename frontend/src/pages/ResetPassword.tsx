@@ -101,7 +101,7 @@ export const ResetPassword: React.FC = () => {
   if (tokenValid === false) {
     return (
       <>
-        <SEO title="Reset Password" noindex />
+        <SEO title="Reset Password" noindex canonical={null} />
         <div className="bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-gray-900 dark:to-gray-800 px-4 pt-6 pb-10 sm:pt-10 sm:pb-16">
           <div className="max-w-md w-full mx-auto">
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 sm:p-8">
@@ -133,7 +133,7 @@ export const ResetPassword: React.FC = () => {
 
   return (
     <>
-      <SEO title="Reset Password" noindex />
+      <SEO title="Reset Password" noindex canonical={null} />
       <div className="bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-gray-900 dark:to-gray-800 px-4 pt-6 pb-10 sm:pt-10 sm:pb-16">
         <div className="max-w-md w-full mx-auto">
           <Link

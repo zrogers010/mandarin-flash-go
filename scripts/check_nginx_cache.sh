@@ -48,6 +48,7 @@ mkdir -p "$WORKDIR/html/assets" "$WORKDIR/conf"
 cp "$DEV" "$WORKDIR/conf/nginx.conf"
 cp "$ROOT/frontend/nginx-includes/security-headers-http.conf" "$WORKDIR/conf/"
 printf '<!doctype html><title>spa</title>' > "$WORKDIR/html/index.html"
+printf '<!doctype html><meta name="robots" content="noindex"><title>404</title>' > "$WORKDIR/html/404.html"
 printf 'console.log(1)' > "$WORKDIR/html/assets/x.js"
 
 # Probe from inside the container so CI does not depend on published ports.
@@ -96,7 +97,8 @@ docker run --rm \
     }
     check "/" "no-cache, must-revalidate"
     check "/index.html" "no-cache, must-revalidate"
-    check "/some/spa/route" "no-cache, must-revalidate"
+    # Use a real SPA route from the React router allowlist (unknown paths now 404).
+    check "/dashboard" "no-cache, must-revalidate"
     check "/assets/x.js" "public, max-age=31536000, immutable"
   '
 
