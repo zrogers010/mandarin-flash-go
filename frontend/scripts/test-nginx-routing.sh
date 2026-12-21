@@ -1,40 +1,67 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 echo "Testing nginx routing configuration..."
 
-# Start nginx in the background with the dist directory
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+FRONTEND_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+DIST_DIR="$FRONTEND_DIR/dist"
+
+if [ ! -d "$DIST_DIR" ]; then
+  echo "ERROR: dist/ not found. Run npm run build first."
+  exit 1
+fi
+
+if [ ! -f "$DIST_DIR/404.html" ]; then
+  echo "ERROR: dist/404.html missing. Prerender must generate it."
+  exit 1
+fi
+
+cleanup() {
+  docker rm -f nginx-test >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+cleanup
+
+# Mount individual config files (same pattern as scripts/check_nginx_cache.sh).
+# Do NOT mount nginx-includes over /etc/nginx — that conflicts with nginx.conf
+# and hides the image's mime.types (read-only mountpoint failure in CI).
 docker run -d --name nginx-test \
-  -v "$(pwd)/dist:/usr/share/nginx/html:ro" \
-  -v "$(pwd)/nginx.conf:/etc/nginx/nginx.conf:ro" \
-  -v "$(pwd)/nginx-includes:/etc/nginx:ro" \
+  --add-host backend:127.0.0.1 \
+  -v "$FRONTEND_DIR/nginx.conf:/etc/nginx/nginx.conf:ro" \
+  -v "$FRONTEND_DIR/nginx-includes/security-headers-http.conf:/etc/nginx/security-headers-http.conf:ro" \
+  -v "$DIST_DIR:/usr/share/nginx/html:ro" \
   -p 8888:80 \
   nginx:alpine
 
 # Wait for nginx to be ready
-sleep 2
+for i in 1 2 3 4 5; do
+  if curl -sf -o /dev/null "http://localhost:8888/health" 2>/dev/null || \
+     curl -sf -o /dev/null "http://localhost:8888/" 2>/dev/null; then
+    break
+  fi
+  sleep 1
+done
 
-# Function to test a route
 test_route() {
   local url="$1"
   local expected_status="$2"
   local description="$3"
-  
+
   echo -n "Testing $description... "
-  
+
   status=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:8888$url")
-  
+
   if [ "$status" = "$expected_status" ]; then
     echo "✓ $status"
   else
     echo "✗ Expected $expected_status, got $status"
-    docker logs nginx-test
-    docker stop nginx-test && docker rm nginx-test
+    docker logs nginx-test || true
     exit 1
   fi
 }
 
-# Test cases
 echo ""
 echo "Testing routes that should return 200:"
 test_route "/" "200" "Homepage"
@@ -61,12 +88,8 @@ if echo "$content" | grep -q "noindex"; then
   echo "✓ 404 page contains noindex meta tag"
 else
   echo "✗ 404 page missing noindex meta tag"
-  docker stop nginx-test && docker rm nginx-test
   exit 1
 fi
-
-# Cleanup
-docker stop nginx-test && docker rm nginx-test
 
 echo ""
 echo "✅ All nginx routing tests passed!"
