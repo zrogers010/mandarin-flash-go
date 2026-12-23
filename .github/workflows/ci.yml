@@ -51,24 +51,93 @@ jobs:
             -t mandarin-frontend:test \
             .
 
-      - name: Verify sitemap.xml has 25 URLs (15 static + 10 lessons)
+      - name: Verify sitemap.xml and seeded lesson prerender HTML
         run: |
           set -euo pipefail
           CID=$(docker create mandarin-frontend:test)
-          docker cp "$CID:/usr/share/nginx/html/sitemap.xml" /tmp/sitemap.xml
+          docker cp "$CID:/usr/share/nginx/html" /tmp/frontend-html
           docker rm "$CID" >/dev/null
 
-          URL_COUNT=$(grep -c '<loc>' /tmp/sitemap.xml || true)
+          URL_COUNT=$(grep -c '<loc>' /tmp/frontend-html/sitemap.xml || true)
           echo "sitemap.xml URL count: $URL_COUNT"
           if [ "$URL_COUNT" != "25" ]; then
             echo "❌ Expected 25 URLs in sitemap.xml, got $URL_COUNT"
-            cat /tmp/sitemap.xml
+            cat /tmp/frontend-html/sitemap.xml
             exit 1
           fi
 
-          # Spot-check a seeded lesson route
-          grep -q 'https://mandarinflash.com/lessons/' /tmp/sitemap.xml
-          echo "✓ Production frontend image build + sitemap check passed"
+          # Derive seeded lesson slugs from sitemap (exclude hub routes)
+          mapfile -t LESSON_SLUGS < <(
+            grep -oE 'https://mandarinflash\.com/lessons/[a-z0-9-]+' /tmp/frontend-html/sitemap.xml \
+              | sed 's|https://mandarinflash.com/lessons/||' \
+              | grep -Ev '^(grammar|topics)$' \
+              | sort -u
+          )
+
+          if [ "${#LESSON_SLUGS[@]}" -ne 10 ]; then
+            echo "❌ Expected 10 seeded lesson slugs in sitemap, got ${#LESSON_SLUGS[@]}"
+            printf '%s\n' "${LESSON_SLUGS[@]}"
+            exit 1
+          fi
+
+          # Cross-check against SQL seed (slug is the first quoted value after VALUES ()
+          mapfile -t SQL_SLUGS < <(
+            sed -n "/VALUES (/ { n; s/^[[:space:]]*'\([^']*\)'.*/\1/p; }" \
+              backend/db/migrations/004_seed_lessons.sql | sort -u
+          )
+
+          if [ "${#SQL_SLUGS[@]}" -ne 10 ]; then
+            echo "❌ Expected 10 slugs in 004_seed_lessons.sql, got ${#SQL_SLUGS[@]}"
+            printf '%s\n' "${SQL_SLUGS[@]}"
+            exit 1
+          fi
+
+          for slug in "${LESSON_SLUGS[@]}"; do
+            found=0
+            for sql_slug in "${SQL_SLUGS[@]}"; do
+              if [ "$slug" = "$sql_slug" ]; then found=1; break; fi
+            done
+            if [ "$found" -ne 1 ]; then
+              echo "❌ Sitemap lesson slug /$slug not found in 004_seed_lessons.sql"
+              exit 1
+            fi
+          done
+
+          for slug in "${LESSON_SLUGS[@]}"; do
+            HTML="/tmp/frontend-html/lessons/${slug}/index.html"
+            if [ ! -f "$HTML" ]; then
+              echo "❌ Missing prerendered lesson HTML: lessons/${slug}/index.html"
+              exit 1
+            fi
+
+            CANONICAL="https://mandarinflash.com/lessons/${slug}"
+            if ! grep -q "<link rel=\"canonical\" href=\"${CANONICAL}\"" "$HTML"; then
+              echo "❌ lessons/${slug}/index.html missing canonical ${CANONICAL}"
+              grep -E 'rel="canonical"|<title>|og:url' "$HTML" || true
+              exit 1
+            fi
+            if grep -q '<link rel="canonical" href="https://mandarinflash.com/"' "$HTML"; then
+              echo "❌ lessons/${slug}/index.html still has homepage canonical"
+              exit 1
+            fi
+            if ! grep -qE '<title[^>]*>[^<]*\| MandarinFlash</title>' "$HTML"; then
+              echo "❌ lessons/${slug}/index.html missing lesson title (| MandarinFlash)"
+              grep -E '<title' "$HTML" || true
+              exit 1
+            fi
+            if grep -q 'MandarinFlash — Learn Mandarin Chinese' "$HTML"; then
+              echo "❌ lessons/${slug}/index.html still has homepage title"
+              exit 1
+            fi
+            if ! grep -q "<meta property=\"og:url\" content=\"${CANONICAL}\"" "$HTML"; then
+              echo "❌ lessons/${slug}/index.html missing og:url ${CANONICAL}"
+              grep -E 'og:url' "$HTML" || true
+              exit 1
+            fi
+            echo "✓ lessons/${slug}/index.html"
+          done
+
+          echo "✓ Production frontend image build + sitemap + ${#LESSON_SLUGS[@]} lesson prerenders passed"
 
   backend-integration-tests:
     name: Backend Integration Tests
