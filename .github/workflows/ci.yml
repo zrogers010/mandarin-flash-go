@@ -29,6 +29,47 @@ jobs:
           }
           echo "✓ Production image timezone check passed"
 
+  frontend-production-docker-build:
+    name: Frontend Production Docker Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build production frontend image (exact docker-compose.prod.yml config)
+        run: |
+          # Must match docker-compose.prod.yml frontend.build exactly:
+          #   context: .
+          #   dockerfile: frontend/Dockerfile
+          #   target: production
+          #   args: VITE_API_URL=
+          docker build \
+            --file frontend/Dockerfile \
+            --target production \
+            --build-arg VITE_API_URL= \
+            -t mandarin-frontend:test \
+            .
+
+      - name: Verify sitemap.xml has 25 URLs (15 static + 10 lessons)
+        run: |
+          set -euo pipefail
+          CID=$(docker create mandarin-frontend:test)
+          docker cp "$CID:/usr/share/nginx/html/sitemap.xml" /tmp/sitemap.xml
+          docker rm "$CID" >/dev/null
+
+          URL_COUNT=$(grep -c '<loc>' /tmp/sitemap.xml || true)
+          echo "sitemap.xml URL count: $URL_COUNT"
+          if [ "$URL_COUNT" != "25" ]; then
+            echo "❌ Expected 25 URLs in sitemap.xml, got $URL_COUNT"
+            cat /tmp/sitemap.xml
+            exit 1
+          fi
+
+          # Spot-check a seeded lesson route
+          grep -q 'https://mandarinflash.com/lessons/' /tmp/sitemap.xml
+          echo "✓ Production frontend image build + sitemap check passed"
+
   backend-integration-tests:
     name: Backend Integration Tests
     runs-on: ubuntu-latest

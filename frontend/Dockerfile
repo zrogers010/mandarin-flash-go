@@ -1,51 +1,54 @@
-# Build stage
+# Build stage — context is repo root (see docker-compose*.yml)
 FROM node:18-alpine AS builder
 
 ARG VITE_API_URL=
 ENV VITE_API_URL=$VITE_API_URL
 
-WORKDIR /app
+# Keep frontend under /app/frontend so generate-sitemap.mjs relative path
+# (.../frontend/scripts → ../../backend/db/migrations/004_seed_lessons.sql)
+# resolves to /app/backend/db/migrations/004_seed_lessons.sql.
+WORKDIR /app/frontend
 
-COPY package*.json ./
+COPY frontend/package*.json ./
 
 RUN npm ci
 
-COPY . .
+COPY frontend/ ./
+
+# Seed file required by scripts/generate-sitemap.mjs during npm run build
+COPY backend/db/migrations/004_seed_lessons.sql /app/backend/db/migrations/004_seed_lessons.sql
 
 RUN npm run build
 
 # Development stage
 FROM node:18-alpine AS development
 
-# Set working directory
-WORKDIR /app
+WORKDIR /app/frontend
 
-# Copy package files
-COPY package*.json ./
+COPY frontend/package*.json ./
 
-# Install all dependencies (including dev dependencies)
 RUN npm install
 
-# Copy source code
-COPY . .
+COPY frontend/ ./
 
-# Expose port
+# Optional for local docker builds that run npm run build inside this image
+COPY backend/db/migrations/004_seed_lessons.sql /app/backend/db/migrations/004_seed_lessons.sql
+
 EXPOSE 3000
 
-# Start development server
 CMD ["npm", "run", "dev"]
 
 # Production stage
 FROM nginx:alpine AS production
 
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY --from=builder /app/frontend/dist /usr/share/nginx/html
 
-COPY nginx.conf /etc/nginx/nginx.conf
-COPY nginx.prod.conf /etc/nginx/nginx.prod.conf.template
-COPY nginx-includes/security-headers.conf nginx-includes/security-headers-http.conf nginx-includes/hsts.conf /etc/nginx/
-COPY docker-entrypoint-ssl.sh /docker-entrypoint.d/90-envsubst-prod.sh
+COPY frontend/nginx.conf /etc/nginx/nginx.conf
+COPY frontend/nginx.prod.conf /etc/nginx/nginx.prod.conf.template
+COPY frontend/nginx-includes/security-headers.conf frontend/nginx-includes/security-headers-http.conf frontend/nginx-includes/hsts.conf /etc/nginx/
+COPY frontend/docker-entrypoint-ssl.sh /docker-entrypoint.d/90-envsubst-prod.sh
 RUN chmod +x /docker-entrypoint.d/90-envsubst-prod.sh
 
 EXPOSE 80 443
 
-CMD ["nginx", "-g", "daemon off;"] 
+CMD ["nginx", "-g", "daemon off;"]
