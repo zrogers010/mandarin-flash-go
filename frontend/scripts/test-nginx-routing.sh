@@ -51,6 +51,7 @@ test_route() {
 
   echo -n "Testing $description... "
 
+  # Do NOT follow redirects (-L): seeded lesson URLs must be HTTP 200, not 301
   status=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:8888$url")
 
   if [ "$status" = "$expected_status" ]; then
@@ -62,6 +63,34 @@ test_route() {
   fi
 }
 
+test_lesson_canonical() {
+  local url="$1"
+  local expected_canonical="$2"
+  local description="$3"
+
+  echo -n "Testing $description canonical... "
+
+  status=$(curl -s -o /tmp/nginx-lesson-body.html -w "%{http_code}" "http://localhost:8888$url")
+  if [ "$status" != "200" ]; then
+    echo "✗ Expected 200, got $status"
+    docker logs nginx-test || true
+    exit 1
+  fi
+
+  if ! grep -q "<link rel=\"canonical\" href=\"${expected_canonical}\"" /tmp/nginx-lesson-body.html; then
+    echo "✗ Missing canonical ${expected_canonical}"
+    grep -E 'rel="canonical"' /tmp/nginx-lesson-body.html || true
+    exit 1
+  fi
+
+  if grep -q '<link rel="canonical" href="https://mandarinflash.com/"' /tmp/nginx-lesson-body.html; then
+    echo "✗ Still serving homepage canonical"
+    exit 1
+  fi
+
+  echo "✓ 200 + ${expected_canonical}"
+}
+
 echo ""
 echo "Testing routes that should return 200:"
 test_route "/" "200" "Homepage"
@@ -69,12 +98,24 @@ test_route "/vocabulary" "200" "Vocabulary (prerendered)"
 test_route "/hsk" "200" "HSK (prerendered)"
 test_route "/lessons" "200" "Lessons hub (prerendered)"
 test_route "/lessons/grammar" "200" "Grammar lessons (prerendered)"
-test_route "/lessons/basic-sentence-structure" "200" "Lesson detail (dynamic)"
+test_route "/lessons/basic-sentence-structure" "200" "Lesson detail (prerendered)"
+test_route "/lessons/measure-words" "200" "Lesson detail measure-words (prerendered)"
 test_route "/vocabulary/123" "200" "Vocabulary detail (dynamic with ID)"
 test_route "/login" "200" "Login (prerendered)"
 test_route "/reset-password?token=test" "200" "Reset password with token (prerendered + query)"
 test_route "/dashboard" "200" "Dashboard (protected, client-side routing)"
 test_route "/settings" "200" "Settings (protected, client-side routing)"
+
+echo ""
+echo "Testing seeded lesson pages serve their own canonical (not homepage):"
+test_lesson_canonical \
+  "/lessons/basic-sentence-structure" \
+  "https://mandarinflash.com/lessons/basic-sentence-structure" \
+  "basic-sentence-structure"
+test_lesson_canonical \
+  "/lessons/measure-words" \
+  "https://mandarinflash.com/lessons/measure-words" \
+  "measure-words"
 
 echo ""
 echo "Testing routes that should return 404:"

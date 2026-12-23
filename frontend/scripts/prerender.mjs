@@ -2,6 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { loadSeedLessons } from './parse-seed-lessons.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -10,6 +11,15 @@ const SITE_URL = 'https://mandarinflash.com';
 const SITE_NAME = 'MandarinFlash';
 const DEFAULT_DESCRIPTION = 'Free Mandarin Chinese learning platform with interactive flashcards, HSK vocabulary, pinyin chart, grammar lessons, and more.';
 const OG_IMAGE = `${SITE_URL}/og-image.png`;
+
+/** Escape text/attribute values for safe injection into HTML. */
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 // Route definitions with their meta data
 const routes = {
@@ -119,13 +129,26 @@ const routes = {
   }
 };
 
+// Seeded lesson detail pages — metadata from 004_seed_lessons.sql (matches LessonDetail SEO)
+const seedLessons = loadSeedLessons();
+for (const lesson of seedLessons) {
+  routes[`/lessons/${lesson.slug}`] = {
+    title: lesson.title,
+    description: lesson.description,
+    noindex: false
+  };
+}
+
 function generateHTML(route, metadata, baseHTML) {
   const fullTitle = route === '/' 
     ? metadata.title 
     : `${metadata.title} | ${SITE_NAME}`;
+  const safeTitle = escapeHtml(fullTitle);
+  const safeDescription = escapeHtml(metadata.description);
   
   // No trailing slash in canonical URLs (match nginx behavior)
   const canonical = route === '/404' ? SITE_URL : `${SITE_URL}${route}`;
+  const safeCanonical = escapeHtml(canonical);
   
   // Replace the base template meta tags with route-specific ones
   // Mark all prerendered tags with data-rh="true" so react-helmet-async replaces them
@@ -134,13 +157,13 @@ function generateHTML(route, metadata, baseHTML) {
   // Replace title
   html = html.replace(
     /<title>.*?<\/title>/,
-    `<title data-rh="true">${fullTitle}</title>`
+    `<title data-rh="true">${safeTitle}</title>`
   );
   
   // Replace or add description
   html = html.replace(
     /<meta name="description" content=".*?"( \/)?>/, 
-    `<meta name="description" content="${metadata.description}" data-rh="true" />`
+    `<meta name="description" content="${safeDescription}" data-rh="true" />`
   );
   
   // Handle canonical - omit for auth pages (nocanonical: true)
@@ -154,7 +177,7 @@ function generateHTML(route, metadata, baseHTML) {
     // Replace canonical for other pages
     html = html.replace(
       /<link rel="canonical" href=".*?"( \/)?>/, 
-      `<link rel="canonical" href="${canonical}" data-rh="true" />`
+      `<link rel="canonical" href="${safeCanonical}" data-rh="true" />`
     );
   }
   
@@ -177,11 +200,11 @@ function generateHTML(route, metadata, baseHTML) {
   // Update OG tags
   html = html.replace(
     /<meta property="og:title" content=".*?"( \/)?>/, 
-    `<meta property="og:title" content="${fullTitle}" data-rh="true" />`
+    `<meta property="og:title" content="${safeTitle}" data-rh="true" />`
   );
   html = html.replace(
     /<meta property="og:description" content=".*?"( \/)?>/, 
-    `<meta property="og:description" content="${metadata.description}" data-rh="true" />`
+    `<meta property="og:description" content="${safeDescription}" data-rh="true" />`
   );
   
   if (metadata.nocanonical) {
@@ -193,18 +216,18 @@ function generateHTML(route, metadata, baseHTML) {
   } else {
     html = html.replace(
       /<meta property="og:url" content=".*?"( \/)?>/, 
-      `<meta property="og:url" content="${canonical}" data-rh="true" />`
+      `<meta property="og:url" content="${safeCanonical}" data-rh="true" />`
     );
   }
   
   // Update Twitter tags
   html = html.replace(
     /<meta name="twitter:title" content=".*?"( \/)?>/, 
-    `<meta name="twitter:title" content="${fullTitle}" data-rh="true" />`
+    `<meta name="twitter:title" content="${safeTitle}" data-rh="true" />`
   );
   html = html.replace(
     /<meta name="twitter:description" content=".*?"( \/)?>/, 
-    `<meta name="twitter:description" content="${metadata.description}" data-rh="true" />`
+    `<meta name="twitter:description" content="${safeDescription}" data-rh="true" />`
   );
   
   return html;
@@ -288,28 +311,36 @@ function main() {
   const sitemapUrls = [...sitemapContent.matchAll(/<loc>https:\/\/mandarinflash\.com([^<]*)<\/loc>/g)]
     .map(match => match[1] || '/');
   
-  // Dynamic route patterns that don't need prerendering (served by index.html fallback)
-  // Note: /lessons/grammar and /lessons/topics ARE prerendered (they're static routes)
-  // This pattern matches /lessons/:slug where slug is NOT grammar or topics
+  // Seeded lesson pages must be prerendered. Truly dynamic unseeded /lessons/:slug
+  // and /vocabulary/:id may fall back to index.html if they ever appear in the sitemap.
+  const seededLessonPaths = new Set(seedLessons.map(l => `/lessons/${l.slug}`));
   const dynamicPatterns = [
-    /^\/lessons\/(?!grammar$|topics$)[^/]+$/,  // /lessons/:slug (excluding grammar/topics)
+    /^\/lessons\/(?!grammar$|topics$)[^/]+$/,  // unseeded /lessons/:slug only
     /^\/vocabulary\/[^/]+$/, // /vocabulary/:id
   ];
   
   let allValid = true;
   for (const url of sitemapUrls) {
-    // Check if it's a dynamic route
+    const expectedPath = url === '/' 
+      ? path.join(distDir, 'index.html')
+      : path.join(distDir, url, 'index.html');
+
+    // Seeded lessons always require their own prerendered HTML
+    if (seededLessonPaths.has(url)) {
+      if (!fs.existsSync(expectedPath)) {
+        console.error(`  ✗ Seeded lesson ${url} missing prerendered file at ${path.relative(distDir, expectedPath)}`);
+        allValid = false;
+      } else {
+        console.log(`  ✓ ${url} (seeded lesson)`);
+      }
+      continue;
+    }
+
     const isDynamic = dynamicPatterns.some(pattern => pattern.test(url));
-    
     if (isDynamic) {
       console.log(`  ✓ ${url} (dynamic route)`);
       continue;
     }
-    
-    // For static routes, check if prerendered file exists
-    const expectedPath = url === '/' 
-      ? path.join(distDir, 'index.html')
-      : path.join(distDir, url, 'index.html');
     
     if (!fs.existsSync(expectedPath)) {
       console.error(`  ✗ Sitemap URL ${url} has no prerendered file at ${path.relative(distDir, expectedPath)}`);
@@ -325,6 +356,7 @@ function main() {
   }
   
   console.log(`\n✅ All ${sitemapUrls.length} sitemap URLs are valid (prerendered or dynamic routes).`);
+  console.log(`   Including ${seedLessons.length} seeded lesson pages.`);
 }
 
 main();
